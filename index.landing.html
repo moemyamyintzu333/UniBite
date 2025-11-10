@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniBite - Canteen Menu & Pre-Order</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="landing-container">
+        <div class="landing-content">
+            <h1>UniBite</h1>
+            <p class="landing-subtitle">Your University Canteen Menu & Pre-Order System</p>
+            <p class="landing-description">
+                Order your favorite meals online and skip the line! 
+                Browse our daily menu, place your order, and pick it up when ready.
+            </p>
+            
+            <div class="landing-actions">
+                <a href="login.html" class="btn btn-primary btn-large">Get Started</a>
+                <a href="signup.html" class="btn btn-secondary btn-large">Create Account</a>
+            </div>
+            
+            <div class="landing-features">
+                <div class="feature">
+                    <h3>🍽️ Browse Menu</h3>
+                    <p>View available meals with descriptions and prices</p>
+                </div>
+                <div class="feature">
+                    <h3>🛒 Easy Ordering</h3>
+                    <p>Add items to cart and place orders instantly</p>
+                </div>
+                <div class="feature">
+                    <h3>⏰ Save Time</h3>
+                    <p>Skip the line and pick up when ready</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Check if user is already logged in and redirect
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = Auth.getCurrentUser();
+            if (currentUser) {
+                if (currentUser.role === 'admin') {
+                    window.location.href = 'admin.html';
+                } else {
+                    window.location.href = 'student.html';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

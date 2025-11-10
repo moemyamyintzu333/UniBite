@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniBite - Admin Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-content">
+            <h1>UniBite Admin</h1>
+            <div class="header-user">
+                <span id="currentUser" class="user-info"></span>
+                <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="admin-nav">
+        <div class="nav-content">
+            <button class="nav-btn active" data-section="menu">📝 Add Menu</button>
+            <button class="nav-btn" data-section="orders">📋 View Orders</button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- Menu Management Section -->
+        <section id="menu-section" class="admin-section active">
+            <div class="section-header">
+                <h2>🍽️ Add New Menu Item</h2>
+                <button id="addMenuItemBtn" class="btn btn-primary">➕ Add Item</button>
+            </div>
+            
+            <!-- Add/Edit Menu Item Form -->
+            <div id="menuItemForm" class="form-container hidden">
+                <h3 id="formTitle">Add New Menu Item</h3>
+                <form id="mealForm">
+                    <input type="hidden" id="mealId">
+                    
+                    <div class="form-group">
+                        <label for="mealName">Item Name</label>
+                        <input type="text" id="mealName" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mealDescription">Description</label>
+                        <textarea id="mealDescription" name="description" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mealPrice">Price (₿)</label>
+                        <input type="number" id="mealPrice" name="price" step="1" min="0" required>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" id="saveMealBtn" class="btn btn-primary">Save Item</button>
+                        <button type="button" id="cancelMealBtn" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Menu Items List -->
+            <div id="menuItemsList" class="items-grid">
+                <!-- Menu items will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Orders Section -->
+        <section id="orders-section" class="admin-section">
+            <div class="section-header">
+                <h2>📋 View Orders</h2>
+            </div>
+            
+            <div id="ordersList" class="orders-container">
+                <!-- Orders will be loaded here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/messages.js"></script>
+    <script src="js/test-data.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

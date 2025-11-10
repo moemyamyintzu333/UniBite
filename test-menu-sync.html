@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Sync Test - UniBite</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: rgba(76, 175, 80, 0.3); }
+        .error { background: rgba(244, 67, 54, 0.3); }
+        .info { background: rgba(33, 150, 243, 0.3); }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        #menuItems {
+            max-height: 300px;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .menu-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>🍽️ UniBite Menu Synchronization Test</h1>
+    
+    <div class="test-section">
+        <h2>📋 Test Instructions</h2>
+        <p>This page tests the menu synchronization between admin and student dashboards:</p>
+        <ol>
+            <li>Add a test menu item using the button below</li>
+            <li>Check if the item appears in the menu list</li>
+            <li>Open the student dashboard in another tab</li>
+            <li>Click the "🔄 Refresh Menu" button on the student page</li>
+            <li>Verify the new item appears in the student menu</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h2>🧪 Menu Management Test</h2>
+        <button onclick="addTestItem()">➕ Add Test Menu Item</button>
+        <button onclick="loadCurrentMenu()">🔄 Refresh Current Menu</button>
+        <button onclick="clearTestData()">🗑️ Clear Test Data</button>
+        <div id="testResults"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>📱 Current Menu Items</h2>
+        <div id="menuItems"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🔗 Quick Links</h2>
+        <a href="admin.html" target="_blank" style="color: #fff; text-decoration: none;">
+            <button>👨‍💼 Open Admin Dashboard</button>
+        </a>
+        <a href="student.html" target="_blank" style="color: #fff; text-decoration: none;">
+            <button>👨‍🎓 Open Student Dashboard</button>
+        </a>
+        <a href="login.html" target="_blank" style="color: #fff; text-decoration: none;">
+            <button>🔐 Login Page</button>
+        </a>
+    </div>
+
+    <!-- Include required modules -->
+    <script src="js/storage.js"></script>
+    <script src="js/menu.js"></script>
+
+    <script>
+        // Test functions
+        function showResult(message, type = 'info') {
+            const resultsDiv = document.getElementById('testResults');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${type}`;
+            resultDiv.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+            resultsDiv.appendChild(resultDiv);
+            
+            // Keep only last 5 results
+            const results = resultsDiv.children;
+            if (results.length > 5) {
+                resultsDiv.removeChild(results[0]);
+            }
+        }
+
+        function addTestItem() {
+            const testItem = {
+                id: `test-${Date.now()}`,
+                name: `Test Item ${Date.now()}`,
+                description: 'This is a test menu item for synchronization testing',
+                price: Math.floor(Math.random() * 50) + 20, // Random price 20-70 Baht
+                category: Math.random() > 0.5 ? 'Food' : 'Drinks',
+                available: true
+            };
+
+            try {
+                const result = Menu.addItem(testItem);
+                if (result.success) {
+                    showResult(`✅ Added test item: ${testItem.name} (₿${testItem.price})`, 'success');
+                    loadCurrentMenu();
+                } else {
+                    showResult(`❌ Failed to add test item: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ Error adding test item: ${error.message}`, 'error');
+            }
+        }
+
+        function loadCurrentMenu() {
+            try {
+                const items = Menu.getAllItems();
+                const menuDiv = document.getElementById('menuItems');
+                
+                if (items.length === 0) {
+                    menuDiv.innerHTML = '<div class="menu-item">No menu items found</div>';
+                    showResult('📄 Menu is empty', 'info');
+                    return;
+                }
+
+                menuDiv.innerHTML = items.map(item => `
+                    <div class="menu-item">
+                        <div>
+                            <strong>${item.name}</strong><br>
+                            <small>${item.description}</small><br>
+                            <em>${item.category}</em>
+                        </div>
+                        <div>
+                            <strong>₿${item.price}</strong><br>
+                            <small>${item.available ? '✅ Available' : '❌ Unavailable'}</small>
+                        </div>
+                    </div>
+                `).join('');
+                
+                showResult(`📋 Loaded ${items.length} menu items`, 'success');
+            } catch (error) {
+                showResult(`❌ Error loading menu: ${error.message}`, 'error');
+            }
+        }
+
+        function clearTestData() {
+            try {
+                const items = Menu.getAllItems();
+                const testItems = items.filter(item => item.id.startsWith('test-'));
+                
+                testItems.forEach(item => {
+                    Menu.deleteItem(item.id);
+                });
+                
+                showResult(`🗑️ Cleared ${testItems.length} test items`, 'success');
+                loadCurrentMenu();
+            } catch (error) {
+                showResult(`❌ Error clearing test data: ${error.message}`, 'error');
+            }
+        }
+
+        // Load menu on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            showResult('🚀 Menu Sync Test Page Loaded', 'info');
+            loadCurrentMenu();
+        });
+    </script>
+</body>
+</html>
